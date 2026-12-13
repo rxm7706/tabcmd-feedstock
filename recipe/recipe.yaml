@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: tabcmd
+  version: "2.0.34"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/${{ name[0] }}/${{ name }}/tabcmd-${{ version }}.tar.gz
+  sha256: af2eb10d6a88e52fa060fa14a8dd4fefa4b8b0fc981a018777c2a0085add8639
+
+build:
+  number: 1
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - tabcmd = tabcmd.tabcmd:main
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - python-build
+    - setuptools >=62
+    - wheel
+    - setuptools-scm >=6.2
+    - pip
+  run:
+    - setuptools
+    - click
+    - pytest-order
+    - python >=${{ python_min }},<3.12
+    - appdirs
+    - doit
+    - ftfy
+    - pyinstaller-versionfile
+    - requests >=2.25,<3.0
+    - setuptools-scm
+    - types-appdirs
+    - types-mock
+    - types-requests
+    - types-setuptools
+    - tableauserverclient ==0.41
+    - urllib3
+
+tests:
+  - python:
+      imports:
+        - tabcmd
+      pip_check: false
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - python ${{ python_min }}.*
+    script:
+      - tabcmd --help
+
+about:
+  summary: A command line client for working with Tableau Server.
+  license: MIT
+  license_file: LICENSE
+  homepage: https://github.com/tableau/tabcmd
+
+extra:
+  recipe-maintainers:
+    - rxm7706
